@@ -1,0 +1,90 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Relay", "version": "0.1.0"},
+  "paths": {
+    "/api/assignments/next": {
+      "post": {
+        "operationId": "UC-001",
+        "x-requirement": "FR-001",
+        "summary": "Decide the next assignment without reserving an agent",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["tasks", "agents"],
+            "properties": {
+              "tasks": {
+                "type": "array", "minItems": 1, "maxItems": 64,
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["id", "skill", "state", "after"],
+                  "properties": {
+                    "id": {"type": "string", "pattern": "^[a-z0-9-]{1,48}$"},
+                    "skill": {"type": "string", "pattern": "^[a-z0-9-]{1,48}$"},
+                    "state": {"enum": ["pending", "running", "done"]},
+                    "after": {"type": "array", "uniqueItems": true, "maxItems": 63, "items": {"type": "string"}}
+                  }
+                }
+              },
+              "agents": {
+                "type": "array", "maxItems": 64,
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["id", "skills", "available"],
+                  "properties": {
+                    "id": {"type": "string", "pattern": "^[a-z0-9-]{1,48}$"},
+                    "skills": {
+                      "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true,
+                      "items": {"type": "string", "pattern": "^[a-z0-9-]{1,48}$"}
+                    },
+                    "available": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }}}
+        },
+        "responses": {
+          "200": {
+            "description": "One advisory decision for the supplied snapshot",
+            "content": {"application/json": {"schema": {
+              "type": "object", "additionalProperties": false, "required": ["decision"],
+              "properties": {
+                "decision": {"enum": ["assign", "wait", "complete"]},
+                "task": {"type": "string", "pattern": "^[a-z0-9-]{1,48}$"},
+                "agent": {"type": "string", "pattern": "^[a-z0-9-]{1,48}$"},
+                "reason": {"enum": ["no-matching-agent", "work-in-progress"]}
+              },
+              "oneOf": [
+                {"properties": {"decision": {"const": "assign"}}, "required": ["task", "agent"], "maxProperties": 3},
+                {"properties": {"decision": {"const": "wait"}}, "required": ["reason"], "maxProperties": 2},
+                {"properties": {"decision": {"const": "complete"}}, "maxProperties": 1}
+              ]
+            }}}
+          },
+          "400": {
+            "description": "Malformed JSON, unknown field, missing field, wrong type or unknown task state",
+            "content": {"application/json": {"schema": {
+              "type": "object", "additionalProperties": false, "required": ["refusal"],
+              "properties": {"refusal": {"const": "request-unreadable"}}
+            }}}
+          },
+          "415": {
+            "description": "The request must use application/json",
+            "content": {"application/json": {"schema": {
+              "type": "object", "additionalProperties": false, "required": ["refusal"],
+              "properties": {"refusal": {"const": "unsupported-media-type"}}
+            }}}
+          },
+          "422": {
+            "description": "Invalid snapshot (BR-001) or inconsistent dependencies (BR-002)",
+            "content": {"application/json": {"schema": {
+              "type": "object", "additionalProperties": false, "required": ["refusal"],
+              "properties": {"refusal": {"enum": ["invalid-snapshot", "invalid-dependency"]}}
+            }}}
+          }
+        }
+      }
+    }
+  }
+}

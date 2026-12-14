@@ -1,0 +1,30 @@
+name: Verify change
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: make release-check
+      - if: github.event_name == 'push'
+        run: make bundle
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            target/evidence/
+            target/candidate.tar.gz*

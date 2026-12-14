@@ -1,0 +1,10 @@
+**
+!Cargo.toml
+!Cargo.lock
+!app/
+!app/**
+!domain/
+!domain/**
+!kit/
+!kit/specctl/
+!kit/specctl/**
