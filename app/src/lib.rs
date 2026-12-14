@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure().with_routing(|routing, _| {
-        routing.api(routes).health("/up");
+        routing.routes(simulator).api(routes).health("/up");
     })
 }
 
@@ -130,4 +130,28 @@ async fn next_assignment(headers: HeaderMap, body: Bytes) -> Reply {
         }
     };
     (StatusCode::OK, Json(decision))
+}
+
+// Static assets have no session or cookies. Keep them outside the API middleware group.
+fn simulator(route: &mut Router) {
+    route.get("/", || async {
+        laravel::axum::response::Html(include_str!("../ui/index.html"))
+    });
+    route.get("/simulator.css", || async {
+        (
+            [("content-type", "text/css; charset=utf-8")],
+            include_str!("../ui/simulator.css"),
+        )
+    });
+    route.get("/simulator.js", || async {
+        (
+            [("content-type", "text/javascript; charset=utf-8")],
+            concat!(
+                "const examples = ",
+                include_str!(concat!(env!("OUT_DIR"), "/inputs.json")),
+                ";\n",
+                include_str!("../ui/simulator.js")
+            ),
+        )
+    });
 }

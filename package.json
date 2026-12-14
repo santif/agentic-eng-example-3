@@ -1,0 +1,10 @@
+{
+  "name": "relay-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "make test-ui"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

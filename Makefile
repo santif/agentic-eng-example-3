@@ -2,10 +2,10 @@ SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 export CARGO_TARGET_DIR := $(CURDIR)/target
 export IMAGE_NAME := relay
-export LIVE_TEST := tests/guardrails.sh
+export LIVE_TEST := tests/live.sh
 PORT ?= 8000
 
-.PHONY: check trace run release-check verify bundle
+.PHONY: check test-ui trace run release-check verify bundle
 check:
 	cargo fmt --all --check
 	cargo clippy --locked --workspace --all-targets -- -D warnings
@@ -16,6 +16,11 @@ check:
 	cargo test --locked --workspace
 	bash tests/guardrails.sh
 	bash tests/extraction.sh
+	$(MAKE) test-ui
+
+test-ui:
+	cargo build --quiet --locked -p relay
+	bash tests/browser.sh
 
 trace:
 	cargo build --quiet --locked -p specctl

@@ -65,18 +65,20 @@ if [[ $ready != true ]]; then
     exit 1
 fi
 "$tool" probe "$base" | tee "$tmp/http.log"
+live_hash=
 if [[ -n ${LIVE_TEST:-} ]]; then
     bash "$LIVE_TEST" "$base" | tee "$tmp/live-tests.log"
+    live_hash=$(sha256sum "$tmp/live-tests.log" | cut -d' ' -f1)
 fi
 
 hash() { sha256sum "$1" | cut -d' ' -f1; }
 jq -n --arg revision "$revision" --arg image_id "$image" \
-    --arg checks "$(hash "$tmp/check.log")" --arg trace "$(hash "$tmp/trace.json")" \
+    --arg live "$live_hash" --arg checks "$(hash "$tmp/check.log")" --arg trace "$(hash "$tmp/trace.json")" \
     --arg http "$(hash "$tmp/http.log")" --arg lock "$(hash Cargo.lock)" \
     --arg contract "$(hash contracts/openapi.json)" --slurpfile spec "$tmp/trace.json" \
     '{revision: $revision, image_id: $image_id,
       operations: [$spec[0].operations[] | {id, requirement, path, examples: (.cases | length)}],
-      sha256: {lock: $lock, openapi: $contract, checks: $checks, trace: $trace, http: $http}}' \
+      sha256: {lock: $lock, openapi: $contract, checks: $checks, trace: $trace, http: $http, live_tests: $live}}' \
     > "$tmp/receipt.json"
 require_clean
 if [[ $mode == build ]]; then

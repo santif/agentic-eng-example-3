@@ -16,6 +16,12 @@ Keep the beta pinned. Its route table includes a workflow resume endpoint and an
 
 A single implementation lets the policy, generated traces and tests evolve together. The policy is already pure and typed. Translating it through Gleam or PHP would introduce a second representation to keep consistent. There is no separate application service, repository, queue, BFF or model client in this slice.
 
+## Browser boundary
+
+The [simulator](../kb/simulator.md) ships as three same-origin GET routes. The UI uses native browser controls, SVG and JavaScript. A build step embeds only the input objects for five named examples. The server receives the edited snapshot through the original POST endpoint. Expected outputs stay in the tests. The graph groups tasks by dependency depth while the list preserves the priority order.
+
+The route inventory test checks the UI paths explicitly because the OpenAPI profile only covers business POST operations. The browser suite checks the actual requests, response bodies, local state changes and error recovery against both a local binary and the candidate image.
+
 ## Findings that changed the proposal
 
 - An HTTP experiment exposed a contract violation. Ordinary Serde structs accepted positional arrays. The adapter now uses untagged struct variants and a string-only task state. Four rejection examples protect the object boundary.

@@ -8,3 +8,5 @@
 !kit/
 !kit/specctl/
 !kit/specctl/**
+!kb/
+!kb/UC-001.cases.json

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workflow simulator · Relay</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23634aec'/%3E%3Cpath d='m8 9 7 7-7 7m9-14 7 7-7 7' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/simulator.css">
+  <script src="/simulator.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#6446ed"/>
+          <path d="m8 10 7 7-7 7" stroke="#cfc7ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="m18 10 7 7-7 7" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>Relay
+      </div>
+      <nav aria-label="Workspace">
+        <a href="#workspace" aria-current="page"><i data-icon="graph"></i>Simulator</a>
+        <button id="history"><i data-icon="history"></i>Run history</button>
+      </nav>
+      <span id="connection">Connecting</span>
+      <button id="guide" aria-label="Guide"><i data-icon="book"></i><span>Guide</span></button>
+    </div>
+  </header>
+  <main class="wrap" id="workspace">
+    <div class="intro">
+      <div>
+        <h1>Workflow simulator</h1>
+        <p>Explore how Relay assigns tasks to AI agents.</p>
+      </div>
+      <div class="controls">
+        <label class="select"><i data-icon="layers"></i>
+          <select id="scenario" aria-label="Example workflow">
+            <option value="content-pipeline">Content pipeline</option>
+            <option value="independent-work">Independent work</option>
+            <option value="one-prerequisite-running">Work in progress</option>
+            <option value="no-agents">Empty roster</option>
+            <option value="workflow-complete">Completed workflow</option>
+          </select>
+          <i data-icon="down"></i>
+        </label>
+        <button class="button icon-only" id="reset" aria-label="Reset workflow" title="Reset workflow"><i data-icon="reset"></i></button>
+        <button class="button primary" id="run"><i data-icon="play"></i>Run simulation</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="panel workflow" aria-label="Tasks">
+        <div class="panel-head">
+          <h2><i data-icon="graph"></i>Workflow <span class="count" id="task-count"></span></h2>
+          <div class="toggle">
+            <button id="graph" aria-label="Graph view" title="Graph view"><i data-icon="graph"></i></button>
+            <button id="list" aria-label="List view" title="List view"><i data-icon="list"></i></button>
+          </div>
+          <button id="add-task" class="button small"><i data-icon="plus"></i>Add task</button>
+        </div>
+        <div id="board"></div>
+      </section>
+      <section class="panel roster" aria-label="Agents">
+        <div class="panel-head">
+          <h2><i data-icon="bot"></i>Agents <span class="count" id="agent-count"></span></h2>
+          <button id="add-agent" class="button small"><i data-icon="plus"></i>Add agent</button>
+        </div>
+        <div id="agents"></div>
+      </section>
+      <section class="panel result" aria-label="Simulation result">
+        <div class="panel-head">
+          <h2><i data-icon="spark"></i>Next decision</h2>
+          <button id="json" disabled><i data-icon="code"></i>View JSON</button>
+        </div>
+        <div id="decision" aria-live="polite" aria-atomic="true"></div>
+      </section>
+    </div>
+    <footer><i data-icon="info"></i>Simulation only. Edits stay in this tab and no agents are executed.</footer>
+  </main>
+  <dialog aria-labelledby="dialog-title" id="dialog">
+    <div class="panel-head"><h2 id="dialog-title"></h2><button aria-label="Close" id="close"><i data-icon="close"></i></button></div>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

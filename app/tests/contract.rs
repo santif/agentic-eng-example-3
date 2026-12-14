@@ -48,6 +48,9 @@ async fn registered_routes_match_the_contract_and_known_framework_routes() {
         })
         .map(|r| (r.uri.clone(), r.methods.clone()))
         .collect();
+    for path in ["/", "/simulator.css", "/simulator.js"] {
+        expected.push((path.to_owned(), vec!["GET".to_owned(), "HEAD".to_owned()]));
+    }
     expected.sort();
     actual.sort();
     assert_eq!(actual, expected);
@@ -84,4 +87,19 @@ async fn an_axum_host_can_serve_the_same_application() {
         &serde_json::from_slice(&bytes).unwrap(),
     )
     .unwrap();
+}
+
+#[tokio::test]
+async fn the_simulator_is_served_from_the_same_app() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let app = app::configure().for_testing(root).create();
+    for (path, media) in [
+        ("/", "text/html"),
+        ("/simulator.css", "text/css"),
+        ("/simulator.js", "text/javascript"),
+    ] {
+        let response = app.get(path).await;
+        assert_eq!(response.status().as_u16(), 200, "{path}");
+        assert!(response.header("content-type").unwrap().starts_with(media));
+    }
 }
