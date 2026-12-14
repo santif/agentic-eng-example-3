@@ -1,0 +1,349 @@
+[
+  {
+    "id": "single-match", "covers": ["BR-001", "BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "draft", "agent": "writer"}
+  },
+  {
+    "id": "priority-over-roster", "covers": ["BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []},
+        {"id": "review", "skill": "edit", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "editor", "skills": ["edit"], "available": true},
+        {"id": "writer", "skills": ["write"], "available": true},
+        {"id": "backup", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "draft", "agent": "writer"}
+  },
+  {
+    "id": "skip-busy-and-unqualified", "covers": ["BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "busy", "skills": ["write"], "available": false},
+        {"id": "editor", "skills": ["edit"], "available": true},
+        {"id": "writer", "skills": ["search", "write"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "draft", "agent": "writer"}
+  },
+  {
+    "id": "independent-work", "covers": ["BR-002", "BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "research", "skill": "search", "state": "running", "after": []},
+        {"id": "draft", "skill": "write", "state": "pending", "after": ["research"]},
+        {"id": "outline", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "outline", "agent": "writer"}
+  },
+  {
+    "id": "skip-unstaffed-task", "covers": ["BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "research", "skill": "search", "state": "pending", "after": []},
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "draft", "agent": "writer"}
+  },
+  {
+    "id": "all-prerequisites-done", "covers": ["BR-002", "BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "notes", "skill": "write", "state": "done", "after": []},
+        {"id": "plan", "skill": "write", "state": "done", "after": []},
+        {"id": "draft", "skill": "write", "state": "pending", "after": ["notes", "plan"]}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "draft", "agent": "writer"}
+  },
+  {
+    "id": "one-prerequisite-running", "covers": ["BR-002", "BR-004"],
+    "input": {
+      "tasks": [
+        {"id": "plan", "skill": "write", "state": "done", "after": []},
+        {"id": "research", "skill": "search", "state": "running", "after": []},
+        {"id": "draft", "skill": "write", "state": "pending", "after": ["plan", "research"]}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "wait", "reason": "work-in-progress"}
+  },
+  {
+    "id": "no-agents", "covers": ["BR-004"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": []
+    },
+    "status": 200, "output": {"decision": "wait", "reason": "no-matching-agent"}
+  },
+  {
+    "id": "busy-agent", "covers": ["BR-003", "BR-004"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": false}
+      ]
+    },
+    "status": 200, "output": {"decision": "wait", "reason": "no-matching-agent"}
+  },
+  {
+    "id": "skill-mismatch", "covers": ["BR-003", "BR-004"],
+    "input": {
+      "tasks": [
+        {"id": "research", "skill": "search", "state": "running", "after": []},
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "editor", "skills": ["edit"], "available": true}
+      ]
+    },
+    "status": 200, "output": {"decision": "wait", "reason": "no-matching-agent"}
+  },
+  {
+    "id": "workflow-complete", "covers": ["BR-004"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "done", "after": []}
+      ],
+      "agents": []
+    },
+    "status": 200, "output": {"decision": "complete"}
+  },
+  {
+    "id": "empty-workflow", "covers": ["BR-001"],
+    "input": {
+      "tasks": [],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-snapshot"}
+  },
+  {
+    "id": "duplicate-task", "covers": ["BR-001"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []},
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-snapshot"}
+  },
+  {
+    "id": "duplicate-agent-even-when-done", "covers": ["BR-001"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "done", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true},
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-snapshot"}
+  },
+  {
+    "id": "invalid-skill", "covers": ["BR-001"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "Write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-snapshot"}
+  },
+  {
+    "id": "duplicate-skill", "covers": ["BR-001"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write", "write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-snapshot"}
+  },
+  {
+    "id": "unknown-prerequisite", "covers": ["BR-002"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": ["research"]}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-dependency"}
+  },
+  {
+    "id": "forward-reference", "covers": ["BR-002"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": ["research"]},
+        {"id": "research", "skill": "search", "state": "running", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-dependency"}
+  },
+  {
+    "id": "duplicate-prerequisite", "covers": ["BR-002"],
+    "input": {
+      "tasks": [
+        {"id": "research", "skill": "search", "state": "running", "after": []},
+        {"id": "draft", "skill": "write", "state": "pending", "after": ["research", "research"]}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-dependency"}
+  },
+  {
+    "id": "inconsistent-history", "covers": ["BR-002"],
+    "input": {
+      "tasks": [
+        {"id": "research", "skill": "search", "state": "running", "after": []},
+        {"id": "draft", "skill": "write", "state": "done", "after": ["research"]}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-dependency"}
+  },
+  {
+    "id": "invalid-tail-before-assignment", "covers": ["BR-002"],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []},
+        {"id": "edit", "skill": "write", "state": "pending", "after": ["edit"]}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 422, "output": {"refusal": "invalid-dependency"}
+  },
+  {
+    "id": "missing-field", "covers": [],
+    "input": {"tasks": []},
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "unknown-state", "covers": [],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "ready", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": true}
+      ]
+    },
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "no-coercion", "covers": [],
+    "input": {
+      "tasks": [
+        {"id": "draft", "skill": "write", "state": "pending", "after": []}
+      ],
+      "agents": [
+        {"id": "writer", "skills": ["write"], "available": "true"}
+      ]
+    },
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "extra-field", "covers": [],
+    "input": {"tasks": [{"id": "draft", "skill": "write", "state": "pending", "after": []}], "agents": [{"id": "writer", "skills": ["write"], "available": true}], "execute": true},
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "malformed-json", "covers": [],
+    "raw": "{",
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "wrong-media", "covers": [],
+    "media_type": "text/plain",
+    "raw": "{}",
+    "status": 415, "output": {"refusal": "unsupported-media-type"}
+  },
+  {
+    "id": "positional-snapshot", "covers": [],
+    "input": [[{"id":"draft","skill":"write","state":"pending","after":[]}], []],
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "positional-task", "covers": [],
+    "input": {"tasks":[["draft","write","pending",[]]],"agents":[]},
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "positional-agent", "covers": [],
+    "input": {"tasks":[{"id":"draft","skill":"write","state":"pending","after":[]}],"agents":[["writer",["write"],true]]},
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "object-state", "covers": [],
+    "input": {"tasks":[{"id":"draft","skill":"write","state":{"pending":null},"after":[]}],"agents":[]},
+    "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "content-pipeline", "covers": ["BR-001", "BR-002", "BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "research-topic", "skill": "research", "state": "done", "after": []},
+        {"id": "write-article", "skill": "writing", "state": "pending", "after": ["research-topic"]},
+        {"id": "design-cover", "skill": "design", "state": "running", "after": ["research-topic"]},
+        {"id": "review-content", "skill": "editing", "state": "pending", "after": ["write-article", "design-cover"]}
+      ],
+      "agents": [
+        {"id": "nova", "skills": ["writing", "editing"], "available": true},
+        {"id": "atlas", "skills": ["research", "analysis"], "available": true},
+        {"id": "pixel", "skills": ["design", "illustration"], "available": false}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "write-article", "agent": "nova"}
+  }
+]

@@ -1,0 +1,12 @@
+**
+!Cargo.toml
+!Cargo.lock
+!app/
+!app/**
+!domain/
+!domain/**
+!kit/
+!kit/specctl/
+!kit/specctl/**
+!kb/
+!kb/UC-001.cases.json
