@@ -328,5 +328,22 @@
     "id": "object-state", "covers": [],
     "input": {"tasks":[{"id":"draft","skill":"write","state":{"pending":null},"after":[]}],"agents":[]},
     "status": 400, "output": {"refusal": "request-unreadable"}
+  },
+  {
+    "id": "content-pipeline", "covers": ["BR-001", "BR-002", "BR-003"],
+    "input": {
+      "tasks": [
+        {"id": "research-topic", "skill": "research", "state": "done", "after": []},
+        {"id": "write-article", "skill": "writing", "state": "pending", "after": ["research-topic"]},
+        {"id": "design-cover", "skill": "design", "state": "running", "after": ["research-topic"]},
+        {"id": "review-content", "skill": "editing", "state": "pending", "after": ["write-article", "design-cover"]}
+      ],
+      "agents": [
+        {"id": "nova", "skills": ["writing", "editing"], "available": true},
+        {"id": "atlas", "skills": ["research", "analysis"], "available": true},
+        {"id": "pixel", "skills": ["design", "illustration"], "available": false}
+      ]
+    },
+    "status": 200, "output": {"decision": "assign", "task": "write-article", "agent": "nova"}
   }
 ]

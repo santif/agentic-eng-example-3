@@ -21,7 +21,7 @@ A single implementation lets the policy, generated traces and tests evolve toget
 - An HTTP experiment exposed a contract violation. Ordinary Serde structs accepted positional arrays. The adapter now uses untagged struct variants and a string-only task state. Four rejection examples protect the object boundary.
 - The JSON schema cannot decide which agent should win. A deliberately wrong agent passed the schema check. The live probe rejected the altered example. Keep both checks and review expected outputs independently.
 - An exhaustive test checks 512 skill matrices against all eight availability masks for three tasks and three agents. It uses a bit-mask oracle. Other tests cover input limits and dependency history. This is exhaustive for that fixed matching problem only.
-- The same 31 examples exercise the Laravel application and the container. They include 11 decisions, 10 domain refusals, nine malformed or structurally invalid requests and one unsupported media type.
+- The same 32 examples exercise the Laravel application and the container. They include 12 decisions, 10 domain refusals, nine malformed or structurally invalid requests and one unsupported media type.
 - An image build can produce a different ID even when application code is unchanged. Preserve and transfer the tested image. The [runbook](delivery.md) ties its identity to the commit and the recorded results.
 
 ## Grow one risk at a time
@@ -29,6 +29,6 @@ A single implementation lets the policy, generated traces and tests evolve toget
 1. **Claim an assignment.** Introduce durable workflow versions and an idempotency key when two coordinators must compete for work. Use a transaction and a uniqueness constraint. Prove with a race that exactly one caller wins and a retry returns the same claim. This is the point to evaluate Laravel's database integration.
 2. **Run the claimed task.** Add a worker with a fake model provider, timeouts and a retry budget. Test a crash between provider completion and acknowledgment. Evaluate queues and workflow resumption against that failure before relying on the beta for durability.
 3. **Accept external callers.** Bind agents to authenticated workspaces, check authorization and constrain outbound tools before using real credentials. Introduce a real provider only after contract tests, cost controls and audit requirements exist.
-4. **Operate the platform.** Choose a deployment target and trust boundary. Require protected reviews, signed provenance, rollout telemetry and a rollback drill. Add a dashboard when operators need to inspect decisions.
+4. **Operate the platform.** Choose a deployment target and trust boundary. Require protected reviews, signed provenance, rollout telemetry and a rollback drill. Distinguish the local simulator from a dashboard over durable history.
 
 These are hypotheses for future increments. UC-001 is the only implemented use case.

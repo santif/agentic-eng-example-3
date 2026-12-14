@@ -12,3 +12,10 @@ An **agent** advertises skills and availability. A **task** requires one skill a
 - [Executable examples](UC-001.cases.json)
 - [HTTP contract](../contracts/openapi.json)
 - [Design and next steps](../docs/design.md)
+
+## Explore the system
+
+- [Scheduling context, terms and boundaries](scheduling.md)
+- [UI-001 · Simulate a workflow in the browser](simulator.md)
+- [Current and proposed context map](../docs/architecture.md)
+- [Release evidence and handoff](../docs/delivery.md)
